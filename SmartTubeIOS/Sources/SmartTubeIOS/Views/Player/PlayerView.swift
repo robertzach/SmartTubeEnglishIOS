@@ -33,6 +33,9 @@ public struct PlayerView: View {
     @State var showQualityPicker = false
     @State var showCaptionPicker = false
     @State var showAudioTrackPicker = false
+    @State var pendingLockedAudioTrack: AudioTrack?
+    @State var audioPINError: String?
+    @State var audioPINVideoID: String?
     @State var showSleepTimerPicker = false
     @State var showMoreMenu = false
     @State var moreMenuContentHeight: CGFloat = 0
