@@ -5,7 +5,7 @@ import SmartTubeIOSCore
 
 extension PlaybackViewModel {
 
-    public func selectAudioTrack(_ track: AudioTrack?) {
-        audioManager.selectAudioTrack(track)
+    public func selectAudioTrack(_ track: AudioTrack?, pin: String? = nil) {
+        audioManager.selectAudioTrack(track, pin: pin)
     }
 }
