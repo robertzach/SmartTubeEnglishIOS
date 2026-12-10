@@ -47,7 +47,18 @@ final class AudioTrackManager {
 
     // MARK: - Interface
 
+    static func isEnglish(_ code: String?) -> Bool {
+        guard let code else { return false }
+        let normalized = code.lowercased().replacingOccurrences(of: "_", with: "-")
+        return normalized == "en" || normalized.hasPrefix("en-")
+    }
+
+    private var authorizedLanguage: String?
+
     func reset() {
+        authorizedLanguage = nil
+        player.isMuted = true
+        delegate?.settings.preferredAudioLanguage = "en"
         availableAudioTracks = []
         selectedAudioTrack = nil
         audioSelectionGroup = nil
@@ -59,18 +70,30 @@ final class AudioTrackManager {
     /// Persists the language code in `AppSettings`.
     /// For the YT-EXT-AUDIO-CONTENT-ID HLS path (no audioSelectionGroup), fires
     /// onHLSLanguageChange so the caller can reload the AVPlayerItem with the right language.
-    func selectAudioTrack(_ track: AudioTrack?) {
+    func selectAudioTrack(_ track: AudioTrack?, pin: String? = nil) {
+        let requested = track ?? availableAudioTracks.first(where: { Self.isEnglish($0.languageCode) })
+        guard let requested else { player.isMuted = true; return }
+        if !Self.isEnglish(requested.languageCode) {
+            guard let pin, let hash = delegate?.settings.settingsPINHash,
+                  SettingsPINHasher.hash(pin) == hash else { return }
+            authorizedLanguage = requested.languageCode
+        } else {
+            authorizedLanguage = nil
+        }
+        let track: AudioTrack? = requested
         selectedAudioTrack = track
-        delegate?.settings.preferredAudioLanguage = track?.languageCode
+        delegate?.settings.preferredAudioLanguage = requested.languageCode
         if let group = audioSelectionGroup {
             guard let item = player.currentItem else { return }
             if let track, let option = audioOptionsByID[track.id] {
                 item.select(option, in: group)
+                player.isMuted = false
             } else {
                 item.selectMediaOptionAutomatically(in: group)
             }
         } else if let onChange = onHLSLanguageChange {
             // YT-EXT-AUDIO-CONTENT-ID path: reload AVPlayerItem filtered for selected language
+            player.isMuted = true
             onChange(track)
         }
         playerLog.notice("Audio → \(track?.name ?? "Auto (preference cleared)")")
@@ -82,16 +105,9 @@ final class AudioTrackManager {
     func loadHLSVariantTracks(_ tracks: [AudioTrack]) {
         guard !tracks.isEmpty else { return }
         availableAudioTracks = tracks
-        let preferred = delegate?.settings.preferredAudioLanguage
-        if let pref = preferred,
-            let preferredTrack = tracks.first(where: { $0.languageCode == pref })
-        {
-            selectedAudioTrack = preferredTrack
-        } else if let originalTrack = tracks.first(where: { $0.isOriginal }) {
-            selectedAudioTrack = originalTrack
-        } else {
-            selectedAudioTrack = tracks.first
-        }
+        selectedAudioTrack = tracks.first(where: { $0.languageCode == authorizedLanguage })
+            ?? tracks.first(where: { Self.isEnglish($0.languageCode) })
+        player.isMuted = true
         playerLog.notice(
             "AudioTrackManager: loaded \(tracks.count) HLS variant track(s) — selected: \(selectedAudioTrack?.name ?? "nil")"
         )
@@ -110,7 +126,8 @@ final class AudioTrackManager {
             let group = try? await asset.loadMediaSelectionGroup(for: .audible)
             let groupDesc = group.map { "\($0.options.count) option(s)" } ?? "nil"
             playerLog.notice("AudioTrackManager: loadMediaSelectionGroup=\(groupDesc)")
-            guard let group, !group.options.isEmpty else { return }
+            guard self.player.currentItem === item else { return }
+            guard let group, !group.options.isEmpty else { self.player.isMuted = true; return }
             var tracks: [AudioTrack] = []
             var optionMap: [String: AVMediaSelectionOption] = [:]
 
@@ -226,51 +243,18 @@ final class AudioTrackManager {
             // lacks EXT-X-MEDIA entries for alternate languages), preserve the existing
             // track list so the picker button stays visible. Re-apply the current
             // selection to the new item so audio continues correctly.
-            if !self.availableAudioTracks.isEmpty, tracks.count < self.availableAudioTracks.count {
-                let selectedID = self.selectedAudioTrack?.id
-                if let selectedID, let option = optionMap[selectedID] {
-                    item.select(option, in: group)
-                } else if let defaultOption = group.defaultOption {
-                    item.select(defaultOption, in: group)
-                }
-                playerLog.notice(
-                    "Quality variant: \(tracks.count) audio rendition(s) vs \(self.availableAudioTracks.count) known — preserved track list, re-applied selection"
-                )
-                return
+            if self.availableAudioTracks.isEmpty || tracks.count >= self.availableAudioTracks.count {
+                self.availableAudioTracks = tracks
             }
-
-            self.availableAudioTracks = tracks
-
-            let preferred = self.delegate?.settings.preferredAudioLanguage
-            let autoSelect: AudioTrack? = {
-                if let lang = preferred {
-                    if lang == "original" {
-                        return tracks.first(where: \.isOriginal) ?? tracks.first
-                    }
-                    if let exact = tracks.first(where: { $0.languageCode == lang }) { return exact }
-                    let base = lang.components(separatedBy: "-").first ?? lang
-                    return tracks.first(where: { $0.languageCode.hasPrefix(base) })
-                        ?? tracks.first(where: \.isOriginal)
-                }
-                for deviceLang in Locale.preferredLanguages {
-                    if let exact = tracks.first(where: { $0.languageCode == deviceLang }) { return exact }
-                    let base = deviceLang.components(separatedBy: "-").first ?? deviceLang
-                    if let match = tracks.first(where: { $0.languageCode.hasPrefix(base) }) { return match }
-                }
-                if let original = tracks.first(where: \.isOriginal) { return original }
-                let englishPrefixes = ["en-", "en_"]
-                if let english = tracks.first(where: { $0.languageCode == "en" })
-                    ?? tracks.first(where: { lang in
-                        englishPrefixes.contains(where: { lang.languageCode.hasPrefix($0) })
-                    })
-                {
-                    return english
-                }
-                return tracks.first
-            }()
+            let autoSelect = tracks.first(where: { $0.languageCode == self.authorizedLanguage })
+                ?? tracks.first(where: { Self.isEnglish($0.languageCode) && $0.isOriginal })
+                ?? tracks.first(where: { Self.isEnglish($0.languageCode) })
             self.selectedAudioTrack = autoSelect
             if let autoSelect, let option = optionMap[autoSelect.id] {
                 item.select(option, in: group)
+                self.player.isMuted = false
+            } else {
+                self.player.isMuted = true
             }
             playerLog.notice(
                 "Audio tracks: \(tracks.map(\.name).joined(separator: ", ")) — auto-selected: \(autoSelect?.name ?? "default")"
