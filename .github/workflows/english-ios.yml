@@ -1,0 +1,20 @@
+name: English iOS test build
+on:
+  push:
+    branches: [feature/parental-language-lock]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - run: cp SmartTubeApp/Config/Secrets.xcconfig.example SmartTubeApp/Config/Secrets.xcconfig
+      - run: xcodebuild -version
+      - run: xcodebuild -workspace SmartTube.xcworkspace -scheme SmartTube -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath out/EnglishBuild CODE_SIGNING_ALLOWED=NO build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SmartTubeEnglishIOS-simulator
+          path: out/EnglishBuild/Build/Products/Debug-iphonesimulator/*.app
+          if-no-files-found: error
