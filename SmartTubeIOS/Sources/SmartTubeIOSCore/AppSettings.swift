@@ -306,7 +306,7 @@ public struct AppSettings: Codable {
         sponsorBlockMinSegmentDuration = 0
         sponsorBlockExcludedChannels = [:]
         blockedChannels = [:]
-        preferredAudioLanguage = nil
+        preferredAudioLanguage = "en"
         preferredCaptionLanguage = nil
         deArrowEnabled = false
         poTokenServiceURL = nil
