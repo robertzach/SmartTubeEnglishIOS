@@ -6,6 +6,7 @@ import SmartTubeIOSCore
 extension PlaybackViewModel {
 
     public func selectCaption(_ track: CaptionTrack?) {
+        guard track == nil || AudioTrackManager.isEnglish(track?.languageCode) else { return }
         captionsManager.selectCaption(track, currentTime: currentTime)
         // Persist the user's choice so it can be re-applied to the next video.
         // nil means "captions off" and clears the preference.
@@ -20,7 +21,7 @@ extension PlaybackViewModel {
     /// Call this after `availableCaptions` is populated on video load.
     /// Does nothing when `preferredCaptionLanguage` is nil (captions stay off).
     func autoApplyCaptionPreference(tracks: [CaptionTrack]) {
-        guard let code = settings.preferredCaptionLanguage, !code.isEmpty, !tracks.isEmpty else {
+        guard let code = settings.preferredCaptionLanguage, AudioTrackManager.isEnglish(code), !tracks.isEmpty else {
             return
         }
         // Exact match first, then BCP-47 prefix match (e.g. "en" matches "en-US").
