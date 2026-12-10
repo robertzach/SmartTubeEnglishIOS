@@ -339,7 +339,7 @@ extension PlayerView {
                         .prefersDefaultFocus(in: captionPickerNamespace)
                         #endif
                         Divider()
-                        ForEach(vm.availableCaptions) { track in
+                        ForEach(vm.availableCaptions.filter { AudioTrackManager.isEnglish($0.languageCode) }) { track in
                             Button {
                                 vm.selectCaption(track)
                                 showCaptionPicker = false
@@ -438,8 +438,14 @@ extension PlayerView {
                         Divider()
                         ForEach(vm.availableAudioTracks) { track in
                             Button {
-                                vm.selectAudioTrack(track)
-                                showAudioTrackPicker = false
+                                if AudioTrackManager.isEnglish(track.languageCode) {
+                                    vm.selectAudioTrack(track)
+                                    showAudioTrackPicker = false
+                                } else {
+                                    pendingLockedAudioTrack = track
+                                    audioPINVideoID = vm.currentVideoId
+                                    audioPINError = nil
+                                }
                             } label: {
                                 HStack {
                                     VStack(alignment: .leading, spacing: 2) {
@@ -477,6 +483,30 @@ extension PlayerView {
             .clipShape(RoundedRectangle(cornerRadius: 16))
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("player.audioTrackPicker")
+            .overlay {
+                if let track = pendingLockedAudioTrack {
+                    VStack {
+                        if let hash = store.settings.settingsPINHash {
+                            PINKeypadView(title: "Audio language locked", subtitle: "Enter parent PIN", errorMessage: audioPINError) { pin in
+                                guard SettingsPINHasher.hash(pin) == hash else {
+                                    audioPINError = "Incorrect PIN"
+                                    return
+                                }
+                                if audioPINVideoID == vm.currentVideoId {
+                                    vm.selectAudioTrack(track, pin: pin)
+                                }
+                                pendingLockedAudioTrack = nil
+                                showAudioTrackPicker = false
+                            }
+                        } else {
+                            Text("Set a parent PIN in Settings first.")
+                        }
+                        Button("Cancel") { pendingLockedAudioTrack = nil }
+                    }
+                    .padding()
+                    .background(.regularMaterial)
+                }
+            }
             #if os(tvOS)
             .focusScope(audioTrackPickerNamespace)
             .onExitCommand { showAudioTrackPicker = false }
