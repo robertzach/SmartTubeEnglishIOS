@@ -39,11 +39,7 @@ public final class PlayerRouter {
     /// position — currently only honored by the TOS pipeline (the iOS default);
     /// the legacy AVPlayer pipeline's history recording isn't wired to it yet.
     public func open(video: Video, api: InnerTubeAPI, incognito: Bool = false) {
-        if settingsStore.useTOSPlayerOnIOS && tosState.fallbackVideoId != video.id {
-            if playerState.presentation != .hidden { playerState.stop() }
-            tosState.play(video: video, api: api, incognito: incognito)
-            return
-        }
+        // English lock requires native audio-track selection.
         if tosState.presentation != .hidden { tosState.stop() }
         playerState.play(video: video)
     }
