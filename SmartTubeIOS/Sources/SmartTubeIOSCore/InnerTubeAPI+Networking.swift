@@ -66,7 +66,7 @@ extension InnerTubeAPI {
             url: url, cachePolicy: .reloadIgnoringLocalCacheData,
             timeoutInterval: 15)
         request.setValue(InnerTubeClients.WebSafari.userAgent, forHTTPHeaderField: "User-Agent")
-        request.setValue("en-US,en;q=0.9", forHTTPHeaderField: "Accept-Language")
+        request.setValue("en-GB,en;q=0.9", forHTTPHeaderField: "Accept-Language")
         guard let (data, response) = try? await session.data(for: request),
             let http = response as? HTTPURLResponse,
             (200..<300).contains(http.statusCode),
