@@ -1371,14 +1371,14 @@ extension PlaybackViewModel {
             guard !Task.isCancelled else { return }
 
             if let nextInfo, !nextInfo.relatedVideos.isEmpty {
-                relatedVideos = nextInfo.relatedVideos.filter { $0.id != video.id }
+                relatedVideos = nextInfo.relatedVideos.filter { $0.id != video.id && EnglishContentFilter.allows($0, settings: settings) }
                 hasNext = !relatedVideos.isEmpty
             } else {
                 let fallbackQuery = video.title.isEmpty ? nil : video.title
                 if let query = fallbackQuery {
                     let searched = try? await api.search(query: query)
                     relatedVideos =
-                        searched?.videos.filter { $0.id != video.id }.prefix(InnerTubeClients.maxVideoResults).map {
+                        searched?.videos.filter { $0.id != video.id && EnglishContentFilter.allows($0, settings: settings) }.prefix(InnerTubeClients.maxVideoResults).map {
                             $0
                         } ?? []
                     hasNext = !relatedVideos.isEmpty
