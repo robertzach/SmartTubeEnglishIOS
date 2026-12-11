@@ -69,6 +69,8 @@ public struct AppSettings: Codable {
     /// `SettingsPINHasher`). `nil` means no PIN is configured and Settings behaves as
     /// today with no lock. Never stores the raw PIN.
     public var settingsPINHash: String?
+    public var englishFilterMode: EnglishFilterMode = .prefer
+    public var hideGaming: Bool = true
     public var hideShorts: Bool
     public var hideLiveShorts: Bool
     public var hideVideoPremieres: Bool
@@ -279,7 +281,7 @@ public struct AppSettings: Codable {
         disableLiquidGlass = false
         disableAnalytics = false
         settingsPINHash = nil
-        hideShorts = false
+        hideShorts = true
         hideLiveShorts = false
         hideVideoPremieres = false
         perDeviceRecommendationsEnabled = true
@@ -368,6 +370,8 @@ extension AppSettings {
         case disableLiquidGlass
         case disableAnalytics
         case settingsPINHash
+        case englishFilterMode
+        case hideGaming
         case hideShorts
         case hideLiveShorts
         case hideVideoPremieres
@@ -422,6 +426,8 @@ extension AppSettings {
         disableLiquidGlass = c.safeDecode(Bool.self, forKey: .disableLiquidGlass, default: d.disableLiquidGlass)
         disableAnalytics = c.safeDecode(Bool.self, forKey: .disableAnalytics, default: d.disableAnalytics)
         settingsPINHash = c.safeDecode(String?.self, forKey: .settingsPINHash, default: d.settingsPINHash)
+        englishFilterMode = c.safeDecode(EnglishFilterMode.self, forKey: .englishFilterMode, default: d.englishFilterMode)
+        hideGaming = c.safeDecode(Bool.self, forKey: .hideGaming, default: d.hideGaming)
         hideShorts = c.safeDecode(Bool.self, forKey: .hideShorts, default: d.hideShorts)
         hideLiveShorts = c.safeDecode(Bool.self, forKey: .hideLiveShorts, default: d.hideLiveShorts)
         hideVideoPremieres = c.safeDecode(Bool.self, forKey: .hideVideoPremieres, default: d.hideVideoPremieres)
