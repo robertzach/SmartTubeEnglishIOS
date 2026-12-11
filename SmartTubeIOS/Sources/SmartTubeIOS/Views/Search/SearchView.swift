@@ -200,6 +200,7 @@ public struct SearchView: View {
         let hideLiveShorts = store.settings.hideLiveShorts
         let hideVideoPremieres = store.settings.hideVideoPremieres
         let displayResults = vm.results
+            .filter { EnglishContentFilter.allows($0, settings: store.settings) }
             .filter { !hideShorts || !$0.isShort }
             .filter { !hideLiveShorts || !($0.isLive && $0.isShort) }
             .filter { !hideVideoPremieres || !$0.isUpcoming }
@@ -287,7 +288,7 @@ public struct SearchView: View {
 
             // Suggestions / Recommended section (existing behaviour)
             Section(header: Text(suggestionsHeader).font(.caption).foregroundStyle(.secondary)) {
-                ForEach(vm.suggestions, id: \.self) { suggestion in
+                ForEach(vm.suggestions.filter { EnglishContentFilter.allowsTitle($0, mode: store.settings.englishFilterMode) }, id: \.self) { suggestion in
                     Button {
                         vm.query = suggestion
                         vm.search()
