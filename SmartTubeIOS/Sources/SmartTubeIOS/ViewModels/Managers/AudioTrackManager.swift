@@ -66,9 +66,38 @@ final class AudioTrackManager {
         }
     }
 
+    @ObservationIgnored private var languageTask: Task<Void, Never>?
     private var authorizedLanguage: String?
 
+    private static func isUnknown(_ code: String) -> Bool {
+        ["", "und", "unknown", "original"].contains(code.trimmingCharacters(in: .whitespacesAndNewlines).lowercased())
+    }
+
+    private func analyzeUnknown(_ item: AVPlayerItem) {
+        #if os(iOS)
+        languageTask?.cancel()
+        guard let id = delegate?.currentVideoId else { return }
+        // Never authorize an unlabelled rendition using a cache entry from another rendition.
+        languageTask = Task { [weak self] in
+            guard let self else { return }
+            let language = await LocalVideoLanguage.shared.identify(asset: item.asset)
+            guard !Task.isCancelled, self.player.currentItem === item,
+                  self.delegate?.currentVideoId == id, self.authorizedLanguage == nil else { return }
+            if language == "en" {
+                EnglishContentFilter.record(videoID: id, english: true)
+                self.player.isMuted = false
+                playerLog.notice("Ear confirmed English audio")
+            } else if let language {
+                EnglishContentFilter.record(videoID: id, english: false)
+                playerLog.notice("Ear identified non-English audio: \(language)")
+            }
+        }
+        #endif
+    }
+
     func reset() {
+        languageTask?.cancel()
+        languageTask = nil
         authorizedLanguage = nil
         player.isMuted = true
         delegate?.settings.preferredAudioLanguage = "en"
@@ -141,7 +170,16 @@ final class AudioTrackManager {
             let groupDesc = group.map { "\($0.options.count) option(s)" } ?? "nil"
             playerLog.notice("AudioTrackManager: loadMediaSelectionGroup=\(groupDesc)")
             guard self.player.currentItem === item else { return }
-            guard let group, !group.options.isEmpty else { self.player.isMuted = true; return }
+            guard let group, !group.options.isEmpty else {
+                self.player.isMuted = true
+                // A missing media selection group is not sufficient proof that
+                // the stream is single-language. The decoder verifies track count.
+                if self.availableAudioTracks.isEmpty ||
+                    (self.availableAudioTracks.count == 1 && Self.isUnknown(self.availableAudioTracks[0].languageCode)) {
+                    self.analyzeUnknown(item)
+                }
+                return
+            }
             var tracks: [AudioTrack] = []
             var optionMap: [String: AVMediaSelectionOption] = [:]
 
@@ -270,6 +308,9 @@ final class AudioTrackManager {
                 self.player.isMuted = false
             } else {
                 self.player.isMuted = true
+                if tracks.count == 1, Self.isUnknown(tracks[0].languageCode) {
+                    self.analyzeUnknown(item)
+                }
             }
             playerLog.notice(
                 "Audio tracks: \(tracks.map(\.name).joined(separator: ", ")) — auto-selected: \(autoSelect?.name ?? "default")"
