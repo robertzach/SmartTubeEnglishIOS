@@ -352,8 +352,8 @@ public struct HomeView: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 let hideShorts = store.settings.hideShorts
-                let regularVideos = homeVM.homeRegularVideos
-                let shortsVideos = hideShorts ? [] : homeVM.homeShortsVideos
+                let regularVideos = homeVM.homeRegularVideos.filter { EnglishContentFilter.allows($0, settings: store.settings) }
+                let shortsVideos = hideShorts ? [] : homeVM.homeShortsVideos.filter { EnglishContentFilter.allows($0, settings: store.settings) }
                 // ShortsRowSection is placed OUTSIDE the ScrollView so it stays
                 // pinned at the top while the video grid scrolls beneath it.
                 VStack(spacing: 0) {
@@ -431,16 +431,16 @@ public struct HomeView: View {
         if isShorts || applyHideShorts {
             pinnedShorts = []
         } else if selectedSection.type == .recommended {
-            pinnedShorts = sectionVM.recommendedShortsVideos.filter { !hideLiveShorts || !($0.isLive && $0.isShort) }
+            pinnedShorts = sectionVM.recommendedShortsVideos.filter { (!hideLiveShorts || !($0.isLive && $0.isShort)) && EnglishContentFilter.allows($0, settings: store.settings) }
         } else {
             pinnedShorts = sectionVM.videoGroups.flatMap(\.videos).filter(\.isShort).filter {
-                !hideLiveShorts || !($0.isLive && $0.isShort)
+                (!hideLiveShorts || !($0.isLive && $0.isShort)) && EnglishContentFilter.allows($0, settings: store.settings)
             }
         }
 
         let rowGroups: [VideoGroup] = sectionVM.videoGroups.filter { $0.layout == .row }.map { g in
             var copy = g
-            var videos = g.videos
+            var videos = g.videos.filter { EnglishContentFilter.allows($0, settings: store.settings) }
             if applyHideShorts { videos = videos.filter { !$0.isShort } }
             if hideLiveShorts { videos = videos.filter { !($0.isLive && $0.isShort) } }
             if hideVideoPremieres { videos = videos.filter { !$0.isUpcoming } }
@@ -457,6 +457,7 @@ public struct HomeView: View {
         // Row groups are few (typically ≤15 carousels) so eager rendering is fine.
         let gridVideos = sectionVM.videoGroups.filter { $0.layout != .row }
             .flatMap(\.videos)
+            .filter { EnglishContentFilter.allows($0, settings: store.settings) }
             .filter { !applyHideShorts || !$0.isShort }
             .filter { !hideLiveShorts || !($0.isLive && $0.isShort) }
             .filter { !hideVideoPremieres || !$0.isUpcoming }
