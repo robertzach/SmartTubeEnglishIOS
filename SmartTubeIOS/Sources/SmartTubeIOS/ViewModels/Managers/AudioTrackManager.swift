@@ -49,8 +49,7 @@ final class AudioTrackManager {
 
     static func isEnglish(_ code: String?) -> Bool {
         guard let code else { return false }
-        let normalized = code.lowercased().replacingOccurrences(of: "_", with: "-")
-        return normalized == "en" || normalized.hasPrefix("en-")
+        return code.lowercased().contains("en")
     }
 
     private var authorizedLanguage: String?
