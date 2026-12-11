@@ -3,6 +3,9 @@ on:
   push:
     branches: [feature/parental-language-lock]
   workflow_dispatch:
+concurrency:
+  group: english-ios-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -12,9 +15,9 @@ jobs:
       - uses: actions/checkout@v4
       - run: cp SmartTubeApp/Config/Secrets.xcconfig.example SmartTubeApp/Config/Secrets.xcconfig
       - run: xcodebuild -version
-      - run: xcodebuild -workspace SmartTube.xcworkspace -scheme SmartTube -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath out/EnglishBuild CODE_SIGNING_ALLOWED=NO build
+      - run: xcodebuild -workspace SmartTube.xcworkspace -scheme SmartTubePersonal -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath out/EnglishBuild CODE_SIGNING_ALLOWED=NO build
       - uses: actions/upload-artifact@v4
         with:
-          name: SmartTubeEnglishIOS-simulator
-          path: out/EnglishBuild/Build/Products/Debug-iphonesimulator/*.app
+          name: SmartTubeEnglishIOS-personal-simulator
+          path: out/EnglishBuild/Build/Products/Debug-iphonesimulator/SmartTubePersonal.app
           if-no-files-found: error
