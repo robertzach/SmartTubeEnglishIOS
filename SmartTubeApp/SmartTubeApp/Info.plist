@@ -37,6 +37,10 @@
 	<false/>
 	<key>LSApplicationCategoryType</key>
 	<string>public.app-category.entertainment</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Record your voice for English video search.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Convert English speech into video search text.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>SmartTube uses your local network to find AirPlay-compatible devices for casting videos to your TV.</string>
 	<!-- Downloading is compiled out (App Store guideline 5.2.3). When building with
