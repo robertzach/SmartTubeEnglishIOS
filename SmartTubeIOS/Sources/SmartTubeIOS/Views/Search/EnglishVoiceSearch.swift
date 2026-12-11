@@ -10,7 +10,7 @@ final class EnglishVoiceSearch {
     var listening = false
     var error: String?
     @ObservationIgnored private let engine = AVAudioEngine()
-    @ObservationIgnored private let recognizer = SFSpeechRecognizer(locale: Locale(identifier: "en-US"))
+    @ObservationIgnored private let recognizer = SFSpeechRecognizer(locale: Locale(identifier: "en-GB"))
     @ObservationIgnored private var request: SFSpeechAudioBufferRecognitionRequest?
     @ObservationIgnored private var recognition: SFSpeechRecognitionTask?
     @ObservationIgnored private var generation = UUID()
