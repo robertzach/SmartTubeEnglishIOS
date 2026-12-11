@@ -817,26 +817,15 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		E10000000000000000000006 /* Resources */,
-				2BAA25ED5DBB8F5241B0AA13 /* Frameworks */,
-				058A178EA117F7F7EA83573C /* Embed Foundation Extensions */,
-				FFDDBB9900112233445566AA /* Copy Firebase Binary dSYMs */,
-				67F34A972FA0A6A200EA6054 /* ShellScript */,
+		E10000000000000000000006 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				673C1D012F7F20340021583B /* Launch Screen.storyboard in Resources */,
+				494A17316084B602873D7C05 /* Assets.xcassets in Resources */,
+				AA01000000000000000000D2 /* PrivacyInfo.xcprivacy in Resources */,
 			);
-			buildRules = (
-			);
-			dependencies = (
-				0FBA651F0825F996F27B7476 /* PBXTargetDependency */,
-				AA01000000000000000000B0 /* PBXTargetDependency */,
-				67A5E80A2FB3932400C53D61 /* PBXTargetDependency */,
-			);
-			name = SmartTube;
-			packageProductDependencies = (
-				B8401470D9A590E7F3685830 /* SmartTubeIOS */,
-			);
-			productName = SmartTube;
-			productReference = 6ACA5CEA633CF065619F786C /* SmartTube.app */;
-			productType = "com.apple.product-type.application";
+			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
 
@@ -1038,27 +1027,15 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		E10000000000000000000007 /* Sources */,
-				1BB79844535C5D78AAD554A6 /* Resources */,
-				2BAA25ED5DBB8F5241B0AA13 /* Frameworks */,
-				058A178EA117F7F7EA83573C /* Embed Foundation Extensions */,
-				FFDDBB9900112233445566AA /* Copy Firebase Binary dSYMs */,
-				67F34A972FA0A6A200EA6054 /* ShellScript */,
+		E10000000000000000000007 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AB01CD23EF456789AB01CD23 /* AppDelegate.swift in Sources */,
+				DD2551477B9F9B6D89AE6FCB /* AppEntry.swift in Sources */,
+				AA02000000000000000000B2 /* SiriShortcuts.swift in Sources */,
 			);
-			buildRules = (
-			);
-			dependencies = (
-				0FBA651F0825F996F27B7476 /* PBXTargetDependency */,
-				AA01000000000000000000B0 /* PBXTargetDependency */,
-				67A5E80A2FB3932400C53D61 /* PBXTargetDependency */,
-			);
-			name = SmartTube;
-			packageProductDependencies = (
-				B8401470D9A590E7F3685830 /* SmartTubeIOS */,
-			);
-			productName = SmartTube;
-			productReference = 6ACA5CEA633CF065619F786C /* SmartTube.app */;
-			productType = "com.apple.product-type.application";
+			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
 
@@ -1875,11 +1852,9 @@
 			isa = XCSwiftPackageProductDependency;
 			productName = SmartTubeIOS;
 		};
-		E10000000000000000000009 /* SmartTubeIOS */,
-			);
-			productName = SmartTube;
-			productReference = 6ACA5CEA633CF065619F786C /* SmartTube.app */;
-			productType = "com.apple.product-type.application";
+		E10000000000000000000009 /* SmartTubeIOS */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = SmartTubeIOS;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
