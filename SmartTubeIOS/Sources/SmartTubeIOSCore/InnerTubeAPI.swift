@@ -111,8 +111,8 @@ public actor InnerTubeAPI {
     /// The web client context used to fetch home/search/channel feeds.
     let webClientContext: [String: Any] = [
         "client": [
-            "hl": "en",
-            "gl": "US",
+            "hl": "en-GB",
+            "gl": "GB",
             "clientName": InnerTubeClients.Web.name,
             "clientVersion": InnerTubeClients.Web.version,
         ]
@@ -126,8 +126,8 @@ public actor InnerTubeAPI {
         let osVer = InnerTubeClients.iOS.currentOSVersionString.replacingOccurrences(of: "_", with: ".")
         return [
             "client": [
-                "hl": "en",
-                "gl": "US",
+                "hl": "en-GB",
+                "gl": "GB",
                 "clientName": InnerTubeClients.iOS.name,
                 "clientVersion": InnerTubeClients.iOS.version,
                 "deviceMake": "Apple",
@@ -144,8 +144,8 @@ public actor InnerTubeAPI {
     /// Exact params match yt-dlp's android client to avoid HTTP 400.
     let androidClientContext: [String: Any] = [
         "client": [
-            "hl": "en",
-            "gl": "US",
+            "hl": "en-GB",
+            "gl": "GB",
             "clientName": InnerTubeClients.Android.name,
             "clientVersion": InnerTubeClients.Android.version,
             "androidSdkVersion": InnerTubeClients.Android.androidSdkVersion,
@@ -160,8 +160,8 @@ public actor InnerTubeAPI {
     /// The WEB client on www.youtube.com rejects Bearer tokens and returns 400.
     let tvClientContext: [String: Any] = [
         "client": [
-            "hl": "en",
-            "gl": "US",
+            "hl": "en-GB",
+            "gl": "GB",
             "clientName": InnerTubeClients.TV.name,
             "clientVersion": InnerTubeClients.TV.version,
         ]
@@ -209,8 +209,8 @@ public actor InnerTubeAPI {
     /// "no longer supported in this application or device" (the same error nameID=85 gave).
     let tvEmbeddedClientContext: [String: Any] = [
         "client": [
-            "hl": "en",
-            "gl": "US",
+            "hl": "en-GB",
+            "gl": "GB",
             "clientName": InnerTubeClients.TVEmbedded.name,
             "clientVersion": InnerTubeClients.TVEmbedded.version,
             "clientScreen": "EMBED",
@@ -222,8 +222,8 @@ public actor InnerTubeAPI {
     /// adaptive streams — URLs returned by WEB_CREATOR do not require a pot= token.
     let webCreatorClientContext: [String: Any] = [
         "client": [
-            "hl": "en",
-            "gl": "US",
+            "hl": "en-GB",
+            "gl": "GB",
             "clientName": InnerTubeClients.WebCreator.name,
             "clientVersion": InnerTubeClients.WebCreator.version,
             "clientScreen": "WATCH",
@@ -235,8 +235,8 @@ public actor InnerTubeAPI {
     /// for a wider range of videos than the embed-restricted WEB_EMBEDDED_PLAYER client.
     let mwebClientContext: [String: Any] = [
         "client": [
-            "hl": "en",
-            "gl": "US",
+            "hl": "en-GB",
+            "gl": "GB",
             "clientName": InnerTubeClients.MWEB.name,
             "clientVersion": InnerTubeClients.MWEB.version,
             "clientScreen": "WATCH",
@@ -249,7 +249,7 @@ public actor InnerTubeAPI {
     /// `timeZone` and `utcOffsetMinutes` to match yt-dlp's _extract_context output exactly.
     let webSafariClientContext: [String: Any] = [
         "client": [
-            "hl": "en",
+            "hl": "en-GB",
             "timeZone": "UTC",
             "utcOffsetMinutes": 0,
             "clientName": InnerTubeClients.WebSafari.name,
