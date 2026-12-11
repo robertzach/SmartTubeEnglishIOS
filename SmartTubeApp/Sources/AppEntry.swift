@@ -60,10 +60,16 @@ struct AppEntry: App {
         // methods know to skip Crashlytics.crashlytics() instead of hitting the fatal
         // "default app not configured" error.
         let settingsStore = SettingsStore()
+        #if PERSONAL_TEAM
+        settingsStore.settings.disableAnalytics = true
+        settingsStore.settings.iCloudSyncEnabled = false
+        CrashlyticsLogger.isEnabled = false
+        #else
         CrashlyticsLogger.isEnabled = !settingsStore.settings.disableAnalytics
         if CrashlyticsLogger.isEnabled {
             FirebaseApp.configure()
         }
+        #endif
         let poTokenProvider: (any PoTokenProvider)? = {
             if let url = settingsStore.settings.poTokenServiceURL {
                 return ServerPoTokenProvider(serviceURL: url)
@@ -93,7 +99,9 @@ struct AppEntry: App {
         #endif
         #if os(iOS)
         // Task #353: keep the Home Screen widget's snapshot in step with the Home page.
+        #if !PERSONAL_TEAM
         HomeWidgetPublisher.attach(to: browseViewModel)
+        #endif
         // Player-control App Intents (play/pause, skip, next) act on these stores.
         PlayerRemote.attach(playerState: playerStateStore, tosState: tosPlayerStateStore)
         #endif
