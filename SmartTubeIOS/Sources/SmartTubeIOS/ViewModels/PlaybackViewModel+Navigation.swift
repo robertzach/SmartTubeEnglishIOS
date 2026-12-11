@@ -59,7 +59,7 @@ extension PlaybackViewModel {
             currentVideo?.playlistId == CurrentQueueStore.playlistID
         {
             Task {
-                if let next = await CurrentQueueStore.shared.videoAt(index: idx + 1) {
+                if let next = await CurrentQueueStore.shared.videoAt(index: idx + 1), EnglishContentFilter.allows(next, settings: settings) {
                     playerLog.notice("playNext (queue): index=\(idx + 1) id=\(next.id)")
                     prefetchQueueVideo(at: idx + 2)
                     CrashlyticsLogger.setIntendedVideo(id: next.id, title: next.title)
@@ -76,7 +76,7 @@ extension PlaybackViewModel {
     }
 
     private func playNextFromSuggestions() {
-        guard let next = relatedVideos.first else { return }
+        guard let next = relatedVideos.first(where: { EnglishContentFilter.allows($0, settings: settings) }) else { return }
         playerLog.notice("playNext: id=\(next.id)")
         CrashlyticsLogger.setIntendedVideo(id: next.id, title: next.title)
         load(video: next)
@@ -124,7 +124,7 @@ extension PlaybackViewModel {
             Task {
                 if settings.queueShuffleEnabled {
                     let remaining = await CurrentQueueStore.shared.remainingVideos(after: idx)
-                    if let pick = remaining.randomElement() {
+                    if let pick = remaining.filter({ EnglishContentFilter.allows($0, settings: settings) }).randomElement() {
                         playerLog.notice("Autoplay (queue, shuffle): random id=\(pick.id)")
                         CrashlyticsLogger.setIntendedVideo(id: pick.id, title: pick.title)
                         load(video: pick)
@@ -156,14 +156,13 @@ extension PlaybackViewModel {
     /// is enabled, otherwise autoplays the first related video if autoplay is
     /// enabled, otherwise marks the video as ended.
     private func autoplayFromRecommendations() {
-        if settings.shuffleEnabled, !relatedVideos.isEmpty {
-            let pick = relatedVideos[Int.random(in: 0..<relatedVideos.count)]
+        if settings.shuffleEnabled, let pick = relatedVideos.filter({ EnglishContentFilter.allows($0, settings: settings) }).randomElement() {
             playerLog.notice("Shuffle: loading id=\(pick.id)")
             CrashlyticsLogger.setIntendedVideo(id: pick.id, title: pick.title)
             load(video: pick)
             return
         }
-        guard settings.autoplayEnabled, let next = relatedVideos.first else {
+        guard settings.autoplayEnabled, let next = relatedVideos.first(where: { EnglishContentFilter.allows($0, settings: settings) }) else {
             videoEnded = true
             return
         }
