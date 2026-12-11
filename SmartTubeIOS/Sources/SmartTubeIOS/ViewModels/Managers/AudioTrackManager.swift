@@ -10,6 +10,7 @@ private let playerLog = CrashlyticsLogger(category: "Player")
 protocol AudioTrackDelegate: AnyObject {
     var settings: AppSettings { get set }
     var currentVideoId: String? { get }
+    var availableCaptions: [CaptionTrack] { get }
 }
 
 // MARK: - AudioTrackManager
@@ -78,8 +79,27 @@ final class AudioTrackManager {
         languageTask?.cancel()
         guard let id = delegate?.currentVideoId else { return }
         // Never authorize an unlabelled rendition using a cache entry from another rendition.
+        let captionLanguage = OriginalCaptionLanguage.detect(delegate?.availableCaptions ?? [])
         languageTask = Task { [weak self] in
             guard let self else { return }
+            // Captions describe the original audio, not an arbitrary alternative.
+            // Require one physical audio track AND one unknown selection option.
+            // No-group assets still need Ear: they could be a narrowed dubbed variant.
+            if let captionLanguage, self.availableAudioTracks.count == 1,
+               Self.isUnknown(self.availableAudioTracks[0].languageCode),
+               self.availableAudioTracks[0].isOriginal,
+               let group = self.audioSelectionGroup, group.options.count == 1,
+               let tracks = try? await item.asset.loadTracks(withMediaType: .audio), tracks.count == 1 {
+                guard !Task.isCancelled, self.player.currentItem === item,
+                      self.delegate?.currentVideoId == id, self.authorizedLanguage == nil else { return }
+                if captionLanguage == "en" {
+                    EnglishContentFilter.record(videoID: id, english: true)
+                    self.player.isMuted = false
+                    playerLog.notice("English confirmed by original ASR captions")
+                    return
+                }
+                playerLog.notice("Non-English ASR evidence; checking actual audio with Ear")
+            }
             let language = await LocalVideoLanguage.shared.identify(asset: item.asset)
             guard !Task.isCancelled, self.player.currentItem === item,
                   self.delegate?.currentVideoId == id, self.authorizedLanguage == nil else { return }
