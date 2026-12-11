@@ -13,6 +13,9 @@ public struct SearchView: View {
     @State private var selectedVideo: Video?
     @State private var channelDestination: ChannelDestination?
     @State private var showFilterSheet = false
+    #if os(iOS)
+    @State private var voice = EnglishVoiceSearch()
+    #endif
     @FocusState private var isSearchFocused: Bool
     #if os(iOS)
     @Environment(PlayerRouter.self) private var playerRouter
@@ -69,6 +72,12 @@ public struct SearchView: View {
                 vm.applyFilter(newFilter)
             }
         }
+        #if os(iOS)
+        .onDisappear { voice.stop() }
+        .alert("Voice search", isPresented: Binding(get: { voice.error != nil }, set: { if !$0 { voice.error = nil } })) {
+            Button("OK") { voice.error = nil }
+        } message: { Text(voice.error ?? "") }
+        #endif
         .task(id: vm.query) { await vm.updateSuggestions(for: vm.query) }
         .onChange(of: isSearchFocused) { _, focused in
             if focused { Task { await vm.updateSuggestions(for: vm.query) } }
@@ -104,6 +113,25 @@ public struct SearchView: View {
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("search.clearButton")
             }
+            #if os(iOS)
+            Button {
+                if voice.listening {
+                    voice.stop()
+                    if !vm.query.isEmpty { vm.search(); isSearchFocused = false }
+                } else {
+                    isSearchFocused = false
+                    voice.start { text, final in
+                        vm.query = text
+                        if final && !text.isEmpty { vm.search() }
+                    }
+                }
+            } label: {
+                Image(systemName: voice.listening ? "stop.circle.fill" : "mic.fill")
+                    .foregroundStyle(voice.listening ? Color.red : Color.secondary)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(voice.listening ? "Stop voice search" : "English voice search")
+            #endif
             Button {
                 showFilterSheet = true
             } label: {
