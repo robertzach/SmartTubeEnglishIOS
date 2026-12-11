@@ -46,6 +46,7 @@ public struct SettingsView: View {
             uiSection
             sponsorBlockSection
             deArrowSection
+            englishContentSection
             parentalControlsSection
             #if os(macOS)
             experimentalSection
@@ -72,6 +73,20 @@ public struct SettingsView: View {
     }
 
     // MARK: - Parental Controls
+
+    private var englishContentSection: some View {
+        @Bindable var store = store
+        return Section("English Content Filter") {
+            Picker("English videos", selection: $store.settings.englishFilterMode) {
+                Text("Off").tag(EnglishFilterMode.off)
+                Text("Prefer English").tag(EnglishFilterMode.prefer)
+                Text("Strict English").tag(EnglishFilterMode.strict)
+            }
+            Toggle("Hide gaming videos", isOn: $store.settings.hideGaming)
+            Text("Strict mode shows only videos with previously verified English audio. Set a parental PIN to protect these settings.")
+                .font(.caption)
+        }
+    }
 
     private var parentalControlsSection: some View {
         Section {
