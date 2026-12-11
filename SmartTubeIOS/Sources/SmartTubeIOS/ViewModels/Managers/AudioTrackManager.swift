@@ -9,6 +9,7 @@ private let playerLog = CrashlyticsLogger(category: "Player")
 @MainActor
 protocol AudioTrackDelegate: AnyObject {
     var settings: AppSettings { get set }
+    var currentVideoId: String? { get }
 }
 
 // MARK: - AudioTrackManager
@@ -50,6 +51,19 @@ final class AudioTrackManager {
     static func isEnglish(_ code: String?) -> Bool {
         guard let code else { return false }
         return code.lowercased().contains("en")
+    }
+
+    private func recordEvidence(_ tracks: [AudioTrack]) {
+        guard let id = delegate?.currentVideoId else { return }
+        let codes = tracks.map { $0.languageCode.lowercased() }
+        if codes.contains(where: { $0 == "en" || $0 == "en*" || $0.hasPrefix("en-") || $0.hasPrefix("en_") || $0 == "english" }) {
+            EnglishContentFilter.record(videoID: id, english: true)
+        } else if !codes.isEmpty && codes.allSatisfy({ !$0.isEmpty && !["und", "unknown", "original"].contains($0) }) {
+            // Do not overwrite an earlier positive finding with a narrowed variant manifest.
+            if EnglishContentFilter.evidence(videoID: id) != 1 {
+                EnglishContentFilter.record(videoID: id, english: false)
+            }
+        }
     }
 
     private var authorizedLanguage: String?
@@ -104,6 +118,7 @@ final class AudioTrackManager {
     func loadHLSVariantTracks(_ tracks: [AudioTrack]) {
         guard !tracks.isEmpty else { return }
         availableAudioTracks = tracks
+        recordEvidence(tracks)
         selectedAudioTrack = tracks.first(where: { $0.languageCode == authorizedLanguage })
             ?? tracks.first(where: { Self.isEnglish($0.languageCode) })
         player.isMuted = true
@@ -245,6 +260,7 @@ final class AudioTrackManager {
             if self.availableAudioTracks.isEmpty || tracks.count >= self.availableAudioTracks.count {
                 self.availableAudioTracks = tracks
             }
+            self.recordEvidence(tracks)
             let autoSelect = tracks.first(where: { $0.languageCode == self.authorizedLanguage })
                 ?? tracks.first(where: { Self.isEnglish($0.languageCode) && $0.isOriginal })
                 ?? tracks.first(where: { Self.isEnglish($0.languageCode) })
